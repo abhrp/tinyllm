@@ -29,9 +29,10 @@ def get_amp_context(
 ) -> AbstractContextManager[Any]:
     """Return an appropriate autocast context manager for AMP.
 
-    For bfloat16 on any device, returns torch.autocast.
-    For float16 on CUDA only (MPS/CPU float16 is unsupported).
-    When disabled or on CPU with float16, returns a null context.
+    Supported combinations:
+    - CUDA: bfloat16 or float16 → torch.autocast
+    - CPU:  bfloat16 → torch.autocast; float16 → nullcontext
+    - MPS:  autocast unsupported in torch < 2.4 → always nullcontext
 
     Args:
         device (torch.device): Target device.
@@ -50,7 +51,11 @@ def get_amp_context(
 
     dtype = dtype_map[dtype_str]
 
-    # float16 is only safe on CUDA; fall back to no-op on CPU/MPS
+    # MPS: autocast not supported until torch 2.4; fall back to no-op
+    if device.type == "mps":
+        return contextlib.nullcontext()
+
+    # float16 on CPU is not well-supported; fall back to no-op
     if dtype == torch.float16 and device.type != "cuda":
         return contextlib.nullcontext()
 

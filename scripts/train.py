@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import sys
 from pathlib import Path
 from typing import Any
@@ -123,15 +124,16 @@ def main() -> None:
     training_config = _build_training_config(cfg)
 
     if args.dry_run:
-        training_config = TrainingConfig(
-            **{
-                **training_config.__dict__,
-                "max_steps": 5,
-                "eval_interval": 999,
-                "checkpoint_interval": 999,
-                "use_wandb": False,
-                "compile_model": False,
-            }
+        # dataclasses.replace() is safe: ignores init=False fields, no dict spread
+        training_config = dataclasses.replace(
+            training_config,
+            batch_size=4,
+            gradient_accumulation_steps=1,
+            max_steps=5,
+            eval_interval=999,
+            checkpoint_interval=999,
+            compile_model=False,
+            log_interval=1,
         )
         logger.info("Dry-run mode: training for 5 steps only")
 
@@ -152,7 +154,8 @@ def main() -> None:
         seq_len=data_cfg["max_seq_len"],
         encoding_name=data_cfg.get("tokenizer", "gpt2"),
         streaming=data_cfg.get("streaming", False),
-        max_samples=50 if args.dry_run else None,
+        # 500 docs × ~300 tokens ≈ 150K tokens → ~293 windows at seq_len=512
+        max_samples=500 if args.dry_run else None,
     )
     val_ds = build_dataset_from_hf(
         dataset_name=data_cfg["dataset_name"],
@@ -160,7 +163,7 @@ def main() -> None:
         seq_len=data_cfg["max_seq_len"],
         encoding_name=data_cfg.get("tokenizer", "gpt2"),
         streaming=data_cfg.get("streaming", False),
-        max_samples=10 if args.dry_run else None,
+        max_samples=50 if args.dry_run else None,
     )
 
     train_loader = get_dataloader(
