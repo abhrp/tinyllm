@@ -1,0 +1,38 @@
+[project]
+name = "tinyllm"
+version = "0.1.0"
+description = "A Local Transformer LLM built from scratch with PyTorch"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "torch>=2.2.0,<2.3.0",
+    "tiktoken>=0.6.0",
+    "datasets>=2.18.0",
+    "numpy>=1.26.0,<2.0.0",
+    "wandb>=0.16.0",
+    "pyyaml>=6.0.1",
+    "tqdm>=4.66.0",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.0.0",
+    "mypy>=1.8.0",
+    "ruff>=0.3.0",
+    "types-PyYAML",
+    "types-tqdm",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

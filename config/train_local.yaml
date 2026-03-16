@@ -1,0 +1,55 @@
+# Model Architecture
+model:
+  vocab_size: 50257          # GPT-2 BPE vocabulary size (tiktoken gpt2 encoding)
+  d_model: 512               # Embedding/hidden dimension
+  n_heads: 8                 # Number of attention heads (head_dim = d_model / n_heads = 64)
+  n_layers: 6                # Number of TransformerBlocks (~25M params)
+  max_seq_len: 512           # Maximum context window length
+  dropout: 0.1               # Dropout probability (set to 0.0 for inference)
+  ffn_type: "swiglu"         # "swiglu" or "gelu"
+
+# Dataset
+data:
+  dataset_name: "roneneldan/TinyStories"
+  split_train: "train"
+  split_val: "validation"
+  tokenizer: "gpt2"          # tiktoken encoding name
+  max_seq_len: 512           # Must match model.max_seq_len
+  num_workers: 4
+  streaming: false           # Set to true for large datasets (>10GB)
+
+# Training
+training:
+  seed: 42
+  batch_size: 32             # Per-device batch size
+  gradient_accumulation_steps: 4   # Effective batch size = 32 * 4 = 128
+  max_steps: 50000
+  eval_interval: 500
+  checkpoint_interval: 2000
+  checkpoint_dir: "checkpoints/"
+
+  # Optimizer (AdamW)
+  learning_rate: 3.0e-4
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0             # Max gradient norm for clipping
+
+  # LR Schedule (cosine with linear warmup)
+  warmup_steps: 2000
+  min_lr: 3.0e-5             # 10% of peak LR (Chinchilla convention)
+
+  # Automatic Mixed Precision
+  use_amp: true
+  amp_dtype: "bfloat16"      # "bfloat16" (no GradScaler) or "float16" (uses GradScaler)
+
+  # torch.compile (PyTorch 2.0+)
+  compile_model: true
+
+# Logging
+logging:
+  level: "INFO"
+  use_wandb: true
+  wandb_project: "tinyllm"
+  wandb_run_name: null       # Auto-generated if null
+  log_interval: 50           # Log every N steps
