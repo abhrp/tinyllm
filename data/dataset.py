@@ -74,6 +74,31 @@ class TokenizedDataset(Dataset[tuple[torch.Tensor, torch.Tensor]]):
         return input_ids, target_ids
 
 
+    @classmethod
+    def from_tokens(
+        cls,
+        tokens: list[int],
+        seq_len: int,
+    ) -> "TokenizedDataset":
+        """Construct a dataset directly from a pre-tokenised token list.
+
+        Useful in tests to avoid network calls and control token IDs precisely.
+
+        Args:
+            tokens (list[int]): Flat sequence of token IDs.
+            seq_len (int): Training window length.
+
+        Returns:
+            TokenizedDataset: Dataset backed by the provided token array.
+        """
+        instance = cls.__new__(cls)
+        super(TokenizedDataset, instance).__init__()
+        instance._tokens = np.array(tokens, dtype=np.int32)
+        instance._seq_len = seq_len
+        instance._n_samples = max(0, (len(instance._tokens) - 1) // seq_len)
+        return instance
+
+
 def build_dataset_from_hf(
     dataset_name: str,
     split: str,
