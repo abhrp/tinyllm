@@ -1,5 +1,15 @@
-# Data and checkpoints (large files, gitignored per CLAUDE.md)
-data/
+# Raw data files and checkpoints (large files, gitignored per CLAUDE.md)
+# Python source files in data/ ARE tracked; raw data files are not
+data/*.bin
+data/*.npy
+data/*.npz
+data/*.json
+data/*.jsonl
+data/*.csv
+data/*.parquet
+data/*.arrow
+data/raw/
+data/processed/
 checkpoints/
 
 # Python
